@@ -1,0 +1,17 @@
+{
+  "rockrobo_dir": "/mnt/data/rockrobo",
+  "backup_dir": "/mnt/data/valetudo-plugins/data/map-backup/backups",
+  "backup_prefix": "map_",
+  "files_patterns": [
+    "last_map",
+    "user_map*",
+    "PersistData*",
+    "appproxy.map",
+    "ChargerPos.data",
+    "StartPos.data",
+    "slam_info.cfg",
+    "Rotater.cfg",
+    "robot.db"
+  ],
+  "reboot_delay_sec": 1
+}

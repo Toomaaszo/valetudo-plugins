@@ -1,0 +1,17 @@
+# Build outputs
+dist/
+*.exe
+*.bin
+*.out
+*.test
+
+# Local temporary & IDE files
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+*.log
+
+# AI development environment (Antigravity rules, skills, hooks)
+AGENTS.md
+.agents/

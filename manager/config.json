@@ -1,0 +1,10 @@
+{
+  "listen_addr": ":80",
+  "valetudo_upstream": "http://127.0.0.1:8080",
+  "plugins_dir": "/mnt/data/valetudo-plugins/plugins",
+  "sdk_dir": "/mnt/data/valetudo-plugins/sdk/ui",
+  "manager_ui_path": "/mnt/data/valetudo-plugins/manager/manager-ui.js",
+  "state_path": "/mnt/data/valetudo-plugins/state.json",
+  "socket_dir": "/var/run/valetudo-plugins",
+  "log_dir": "/tmp/valetudo-plugins"
+}

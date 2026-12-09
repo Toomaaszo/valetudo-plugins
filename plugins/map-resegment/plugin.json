@@ -1,0 +1,20 @@
+{
+  "id": "map-resegment",
+  "name": "Zone Resegmentation & Room Transfer",
+  "version": "2.1.0",
+  "description": "Ponowne dzielenie mapy po odkurzaniu strefowym i przywracanie pokoi (2-wierszowy przepływ 1B z kopią roboczą podziału)",
+  "enabled": true,
+  "order": 10,
+  "routes": [
+    "#/options/map_management"
+  ],
+  "ui_script": "ui.js",
+  "backend": {
+    "type": "http-daemon",
+    "binary": "map-resegment-plugin",
+    "args": [
+      "-config",
+      "config.json"
+    ]
+  }
+}

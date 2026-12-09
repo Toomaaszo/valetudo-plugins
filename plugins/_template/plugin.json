@@ -1,0 +1,20 @@
+{
+  "id": "template-plugin",
+  "name": "Template Plugin",
+  "version": "1.0.0",
+  "description": "Przykładowy szablon pluginu dla valetudo-plugins",
+  "enabled": true,
+  "order": 100,
+  "routes": [
+    "#/options/valetudo"
+  ],
+  "ui_script": "ui.js",
+  "backend": {
+    "type": "http-daemon",
+    "binary": "template-plugin",
+    "args": [
+      "-config",
+      "config.json"
+    ]
+  }
+}

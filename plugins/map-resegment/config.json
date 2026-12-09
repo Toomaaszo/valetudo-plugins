@@ -1,0 +1,11 @@
+{
+  "rockrobo_dir": "/mnt/data/rockrobo",
+  "checkpoint_dir": "/mnt/data/valetudo-plugins/data/map-resegment/checkpoint",
+  "checkpoint_files": [
+    "PersistData_1.data",
+    "appproxy.map",
+    "robot.db"
+  ],
+  "manual_segment_quirk_id": "3e467ac1-7d14-4e66-b09b-8d0554a3194e",
+  "reboot_delay_sec": 1
+}

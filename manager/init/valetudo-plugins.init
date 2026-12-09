@@ -1,0 +1,39 @@
+#!/bin/sh
+
+BIN="/mnt/data/valetudo-plugins/manager/valetudo-plugin-host"
+CFG="/mnt/data/valetudo-plugins/manager/config.json"
+PIDFILE="/var/run/valetudo-plugins-host.pid"
+LOGFILE="/tmp/valetudo-plugins-host.log"
+
+load() {
+    echo "starting valetudo-plugin-host"
+    if [ ! -x "$BIN" ]; then
+        echo "ERROR: $BIN not found or not executable"
+        exit 1
+    fi
+    start-stop-daemon -S -b -q -m -p "$PIDFILE" -x /bin/sh -- \
+        -c "exec \"$BIN\" -config \"$CFG\" >\"$LOGFILE\" 2>&1"
+}
+
+unload() {
+    echo "stopping valetudo-plugin-host"
+    start-stop-daemon -K -q -p "$PIDFILE"
+    rm -f "$PIDFILE"
+}
+
+case "$1" in
+    start)
+        load
+        ;;
+    stop)
+        unload
+        ;;
+    restart)
+        unload
+        sleep 1
+        load
+        ;;
+    *)
+        echo "$0 <start/stop/restart>"
+        ;;
+esac

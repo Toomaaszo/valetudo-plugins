@@ -1,0 +1,12 @@
+# Enforce consistent LF line endings across all platforms (critical for Linux .sh / .init scripts on Roborock S5)
+* text=auto eol=lf
+
+# Windows PowerShell scripts
+*.ps1 text eol=crlf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.tar.gz binary
