@@ -25,8 +25,8 @@ Zapewnia jednego lekkiego hosta proxy (z wbudowanym menedżerem włączania/wył
   4. Automatyczne przywrócenie zapisanych pokoi (podziały `split_segment`, łączenia `join_segments`, nazwy, wirtualne ściany i strefy zakazane) z pozostawieniem nowo odkrytych obszarów.
 
 ### 3. Wspólny SDK (`sdk/`)
-- **`sdk/ui`** (`window.ValetudoPluginsSDK`) — automatyczne dopasowanie do motywu jasnego/ciemnego Valetudo, deterministyczne montowanie paneli, wspólna kontrolka `backupControl` (`single`/`multi`), paski postępu, powiadomienia toast, okna potwierdzenia oraz oczekiwanie na powrót robota po restarcie.
-- **`sdk/go`** — serwer Unix socket, klient REST API Valetudo, bezpieczne operacje na plikach `/mnt/data/rockrobo` (`rockrobo.go`), atomowy zapis JSON i walidacja ścieżek.
+- **`sdk/ui`** (`window.ValetudoPluginsSDK`) — automatyczne dopasowanie do motywu jasnego/ciemnego Valetudo, automatyczne tłumaczenia na podstawie języka przeglądarki (`en`, `pl`, `de`, `es`, `fr`, `zh`, `ko`, `ja` z fallbackiem do `en`), deterministyczne montowanie paneli, wspólna kontrolka `backupControl` (`single`/`multi`), paski postępu, powiadomienia toast, okna potwierdzenia oraz oczekiwanie na powrót robota po restarcie.
+- **`sdk/go`** — serwer Unix socket, klient REST API Valetudo, obsługa tłumaczeń `Accept-Language` (`i18n.go`), bezpieczne operacje na plikach `/mnt/data/rockrobo` (`rockrobo.go`), atomowy zapis JSON i walidacja ścieżek.
 
 ---
 
@@ -115,9 +115,9 @@ Zatrzymuje i usuwa skrypt startowy hosta oraz przywraca Valetudo na port `80` (z
 ## Tworzenie własnego pluginu
 
 1. Skopiuj `plugins/_template/` jako `plugins/<twoj-plugin>/`.
-2. Uzupełnij manifest `plugin.json` (`id`, `name`, `routes`, `order`, `backend`).
+2. Uzupełnij manifest `plugin.json` (`id`, `name`, `description`, opcjonalnie `i18n`, `routes`, `order`, `backend`).
 3. Zaimplementuj backend w `cmd/<twoj-plugin>-plugin/main.go` (korzystając z `valetudo-plugins/sdk/go`) lub ustaw `"backend": { "type": "none" }` dla pluginu czysto frontendowego.
-4. Zarejestruj panel w `ui/ui.js` przez `window.ValetudoPluginsSDK.registerPanel(...)`.
+4. Zarejestruj tłumaczenia przez `window.ValetudoPluginsSDK.i18n.use(...)` oraz panel w `ui/ui.js` przez `window.ValetudoPluginsSDK.registerPanel(...)`.
 5. Zbuduj pojedynczą paczkę poleceniem `.\tools\build.ps1 -Target <twoj-plugin>`.
 
 ---

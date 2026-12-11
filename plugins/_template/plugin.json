@@ -1,8 +1,42 @@
 {
   "id": "template-plugin",
   "name": "Template Plugin",
-  "version": "1.0.0",
-  "description": "Przykładowy szablon pluginu dla valetudo-plugins",
+  "version": "1.1.0",
+  "description": "Starter plugin template for valetudo-plugins",
+  "i18n": {
+    "en": {
+      "name": "Template Plugin",
+      "description": "Starter plugin template for valetudo-plugins"
+    },
+    "pl": {
+      "name": "Szablon pluginu",
+      "description": "Przykładowy szablon pluginu dla valetudo-plugins"
+    },
+    "de": {
+      "name": "Plugin-Vorlage",
+      "description": "Beispielvorlage für ein valetudo-plugins-Plugin"
+    },
+    "es": {
+      "name": "Plugin de plantilla",
+      "description": "Plantilla inicial de plugin para valetudo-plugins"
+    },
+    "fr": {
+      "name": "Modèle de plugin",
+      "description": "Modèle de départ de plugin pour valetudo-plugins"
+    },
+    "zh": {
+      "name": "插件模板",
+      "description": "valetudo-plugins 示例插件模板"
+    },
+    "ko": {
+      "name": "템플릿 플러그인",
+      "description": "valetudo-plugins용 시작 플러그인 템플릿"
+    },
+    "ja": {
+      "name": "テンプレートプラグイン",
+      "description": "valetudo-plugins 用のスターターテンプレート"
+    }
+  },
   "enabled": true,
   "order": 100,
   "routes": [

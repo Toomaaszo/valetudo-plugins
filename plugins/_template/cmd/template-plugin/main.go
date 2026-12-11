@@ -51,9 +51,45 @@ func (a *App) handleStatus(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+var appCatalog = sdk.NewCatalog(map[string]map[string]string{
+	"en": {
+		"err.method_not_allowed": "method not allowed",
+		"msg.action_done":        "Action completed successfully",
+	},
+	"pl": {
+		"err.method_not_allowed": "niedozwolona metoda HTTP",
+		"msg.action_done":        "Akcja wykonana pomyślnie",
+	},
+	"de": {
+		"err.method_not_allowed": "Methode nicht erlaubt",
+		"msg.action_done":        "Aktion erfolgreich ausgeführt",
+	},
+	"es": {
+		"err.method_not_allowed": "método no permitido",
+		"msg.action_done":        "Acción completada correctamente",
+	},
+	"fr": {
+		"err.method_not_allowed": "méthode non autorisée",
+		"msg.action_done":        "Action exécutée avec succès",
+	},
+	"zh": {
+		"err.method_not_allowed": "不允许的请求方法",
+		"msg.action_done":        "操作已成功执行",
+	},
+	"ko": {
+		"err.method_not_allowed": "허용되지 않는 메서드입니다",
+		"msg.action_done":        "작업이 성공적으로 완료되었습니다",
+	},
+	"ja": {
+		"err.method_not_allowed": "許可されていないメソッドです",
+		"msg.action_done":        "アクションが正常に完了しました",
+	},
+})
+
 func (a *App) handleAction(w http.ResponseWriter, r *http.Request) {
+	lang := sdk.RequestLang(r)
 	if r.Method != http.MethodPost {
-		sdk.WriteError(w, http.StatusMethodNotAllowed, "method not allowed")
+		sdk.WriteError(w, http.StatusMethodNotAllowed, appCatalog.T(lang, "err.method_not_allowed", nil))
 		return
 	}
 	a.mu.Lock()
@@ -61,7 +97,7 @@ func (a *App) handleAction(w http.ResponseWriter, r *http.Request) {
 
 	sdk.WriteJSON(w, http.StatusOK, map[string]any{
 		"ok":      true,
-		"message": "Akcja wykonana pomyślnie",
+		"message": appCatalog.T(lang, "msg.action_done", nil),
 	})
 }
 

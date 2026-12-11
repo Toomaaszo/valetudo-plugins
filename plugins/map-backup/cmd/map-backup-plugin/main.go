@@ -54,6 +54,65 @@ var defaultFullMapPatterns = []string{
 	"robot.db",
 }
 
+var appCatalog = sdk.NewCatalog(map[string]map[string]string{
+	"en": {
+		"err.method_not_allowed": "method not allowed",
+		"err.read_backup_dir":    "failed to read backup directory: {error}",
+		"err.create_backup":      "failed to create backup: {error}",
+		"err.invalid_json":       "invalid JSON",
+		"err.restore_backup":     "failed to restore backup: {error}",
+	},
+	"pl": {
+		"err.method_not_allowed": "niedozwolona metoda HTTP",
+		"err.read_backup_dir":    "nie udało się odczytać katalogu kopii: {error}",
+		"err.create_backup":      "błąd tworzenia kopii: {error}",
+		"err.invalid_json":       "nieprawidłowy JSON",
+		"err.restore_backup":     "błąd przywracania kopii: {error}",
+	},
+	"de": {
+		"err.method_not_allowed": "Methode nicht erlaubt",
+		"err.read_backup_dir":    "Sicherungsverzeichnis konnte nicht gelesen werden: {error}",
+		"err.create_backup":      "Fehler beim Erstellen der Sicherung: {error}",
+		"err.invalid_json":       "ungültiges JSON",
+		"err.restore_backup":     "Fehler beim Wiederherstellen der Sicherung: {error}",
+	},
+	"es": {
+		"err.method_not_allowed": "método no permitido",
+		"err.read_backup_dir":    "no se pudo leer el directorio de copias: {error}",
+		"err.create_backup":      "error al crear la copia de seguridad: {error}",
+		"err.invalid_json":       "JSON no válido",
+		"err.restore_backup":     "error al restaurar la copia de seguridad: {error}",
+	},
+	"fr": {
+		"err.method_not_allowed": "méthode non autorisée",
+		"err.read_backup_dir":    "impossible de lire le répertoire des sauvegardes : {error}",
+		"err.create_backup":      "échec de la création de la sauvegarde : {error}",
+		"err.invalid_json":       "JSON invalide",
+		"err.restore_backup":     "échec de la restauration de la sauvegarde : {error}",
+	},
+	"zh": {
+		"err.method_not_allowed": "不允许的请求方法",
+		"err.read_backup_dir":    "读取备份目录失败：{error}",
+		"err.create_backup":      "创建备份失败：{error}",
+		"err.invalid_json":       "无效的 JSON",
+		"err.restore_backup":     "恢复备份失败：{error}",
+	},
+	"ko": {
+		"err.method_not_allowed": "허용되지 않는 메서드입니다",
+		"err.read_backup_dir":    "백업 디렉터리를 읽지 못했습니다: {error}",
+		"err.create_backup":      "백업 생성 실패: {error}",
+		"err.invalid_json":       "잘못된 JSON입니다",
+		"err.restore_backup":     "백업 복원 실패: {error}",
+	},
+	"ja": {
+		"err.method_not_allowed": "許可されていないメソッドです",
+		"err.read_backup_dir":    "バックアップディレクトリの読み取りに失敗しました: {error}",
+		"err.create_backup":      "バックアップの作成に失敗しました: {error}",
+		"err.invalid_json":       "無効な JSON です",
+		"err.restore_backup":     "バックアップの復元に失敗しました: {error}",
+	},
+})
+
 func loadConfig(path string) Config {
 	cfg := Config{
 		RockroboDir:    "/mnt/data/rockrobo",
@@ -151,11 +210,12 @@ func (a *App) handleHealth(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) handleBackups(w http.ResponseWriter, r *http.Request) {
+	lang := sdk.RequestLang(r)
 	switch r.Method {
 	case http.MethodGet:
 		items, err := a.listBackups()
 		if err != nil {
-			sdk.WriteError(w, http.StatusInternalServerError, fmt.Sprintf("nie udało się odczytać katalogu kopii: %v", err))
+			sdk.WriteError(w, http.StatusInternalServerError, appCatalog.T(lang, "err.read_backup_dir", sdk.Params{"error": err}))
 			return
 		}
 		sdk.WriteJSON(w, http.StatusOK, map[string]any{
@@ -166,13 +226,14 @@ func (a *App) handleBackups(w http.ResponseWriter, r *http.Request) {
 	case http.MethodDelete:
 		a.handleDelete(w, r)
 	default:
-		sdk.WriteError(w, http.StatusMethodNotAllowed, "method not allowed")
+		sdk.WriteError(w, http.StatusMethodNotAllowed, appCatalog.T(lang, "err.method_not_allowed", nil))
 	}
 }
 
 func (a *App) handleCreate(w http.ResponseWriter, r *http.Request) {
+	lang := sdk.RequestLang(r)
 	if r.Method != http.MethodPost {
-		sdk.WriteError(w, http.StatusMethodNotAllowed, "method not allowed")
+		sdk.WriteError(w, http.StatusMethodNotAllowed, appCatalog.T(lang, "err.method_not_allowed", nil))
 		return
 	}
 	a.mu.Lock()
@@ -191,7 +252,7 @@ func (a *App) handleCreate(w http.ResponseWriter, r *http.Request) {
 
 	files, err := sdk.BackupRockroboFiles(ctx, a.cfg.RockroboDir, archivePath, a.cfg.FilesPatterns)
 	if err != nil {
-		sdk.WriteError(w, http.StatusInternalServerError, fmt.Sprintf("błąd tworzenia kopii: %v", err))
+		sdk.WriteError(w, http.StatusInternalServerError, appCatalog.T(lang, "err.create_backup", sdk.Params{"error": err}))
 		return
 	}
 
@@ -205,15 +266,16 @@ func (a *App) handleCreate(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) handleRestore(w http.ResponseWriter, r *http.Request) {
+	lang := sdk.RequestLang(r)
 	if r.Method != http.MethodPost {
-		sdk.WriteError(w, http.StatusMethodNotAllowed, "method not allowed")
+		sdk.WriteError(w, http.StatusMethodNotAllowed, appCatalog.T(lang, "err.method_not_allowed", nil))
 		return
 	}
 	var body struct {
 		Filename string `json:"filename"`
 	}
 	if err := sdk.DecodeJSONLimit(r, &body, 4096); err != nil {
-		sdk.WriteError(w, http.StatusBadRequest, "nieprawidłowy JSON")
+		sdk.WriteError(w, http.StatusBadRequest, appCatalog.T(lang, "err.invalid_json", nil))
 		return
 	}
 
@@ -222,7 +284,7 @@ func (a *App) handleRestore(w http.ResponseWriter, r *http.Request) {
 
 	full, err := sdk.ValidateSafeFileInDir(a.cfg.BackupDir, body.Filename, a.cfg.BackupPrefix, ".tar.gz")
 	if err != nil {
-		sdk.WriteError(w, http.StatusBadRequest, err.Error())
+		sdk.WriteError(w, http.StatusBadRequest, sdk.LocalizeError(lang, err))
 		return
 	}
 
@@ -230,7 +292,7 @@ func (a *App) handleRestore(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 
 	if err := sdk.RestoreRockroboArchive(ctx, a.cfg.RockroboDir, full, a.cfg.RebootDelaySec); err != nil {
-		sdk.WriteError(w, http.StatusInternalServerError, fmt.Sprintf("błąd przywracania kopii: %v", err))
+		sdk.WriteError(w, http.StatusInternalServerError, appCatalog.T(lang, "err.restore_backup", sdk.Params{"error": err}))
 		return
 	}
 
@@ -242,8 +304,9 @@ func (a *App) handleRestore(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) handleDelete(w http.ResponseWriter, r *http.Request) {
+	lang := sdk.RequestLang(r)
 	if r.Method != http.MethodPost && r.Method != http.MethodDelete {
-		sdk.WriteError(w, http.StatusMethodNotAllowed, "method not allowed")
+		sdk.WriteError(w, http.StatusMethodNotAllowed, appCatalog.T(lang, "err.method_not_allowed", nil))
 		return
 	}
 	filename := r.URL.Query().Get("filename")
@@ -260,7 +323,7 @@ func (a *App) handleDelete(w http.ResponseWriter, r *http.Request) {
 
 	full, err := sdk.ValidateSafeFileInDir(a.cfg.BackupDir, filename, a.cfg.BackupPrefix, ".tar.gz")
 	if err != nil {
-		sdk.WriteError(w, http.StatusBadRequest, err.Error())
+		sdk.WriteError(w, http.StatusBadRequest, sdk.LocalizeError(lang, err))
 		return
 	}
 	if err := os.Remove(full); err != nil {

@@ -25,8 +25,8 @@ It provides a single lightweight reverse-proxy host (with a built-in Plugins Man
   4. Automatically restore previous rooms (`split_segment`, `join_segments`, room names, virtual walls, and restricted zones) while keeping newly discovered areas.
 
 ### 3. Shared SDK (`sdk/`)
-- **`sdk/ui`** (`window.ValetudoPluginsSDK`) — automatic Valetudo light/dark MUI theme matching, deterministic panel mounting by `order`, shared `backupControl` widget (`single`/`multi`), progress bars, toast notifications, confirmation modals, and reboot/online polling.
-- **`sdk/go`** — Unix socket plugin server, Valetudo REST API client, safe `/mnt/data/rockrobo` archive/restore/remove helpers (`rockrobo.go`), atomic JSON writes, and path-traversal validation.
+- **`sdk/ui`** (`window.ValetudoPluginsSDK`) — automatic Valetudo light/dark MUI theme matching, automatic browser-language i18n (`en`, `pl`, `de`, `es`, `fr`, `zh`, `ko`, `ja` with automatic fallback to `en`), deterministic panel mounting by `order`, shared `backupControl` widget (`single`/`multi`), progress bars, toast notifications, confirmation modals, and reboot/online polling.
+- **`sdk/go`** — Unix socket plugin server, Valetudo REST API client, `Accept-Language` i18n catalog & localized error helpers (`i18n.go`), safe `/mnt/data/rockrobo` archive/restore/remove helpers (`rockrobo.go`), atomic JSON writes, and path-traversal validation.
 
 ---
 
@@ -115,9 +115,9 @@ Stops and removes the host init service and restores Valetudo back to port `80` 
 ## Creating Your Own Plugin
 
 1. Copy `plugins/_template/` to `plugins/<your-plugin>/`.
-2. Fill in `plugin.json` (`id`, `name`, `routes`, `order`, `backend`).
+2. Fill in `plugin.json` (`id`, `name`, `description`, optional `i18n`, `routes`, `order`, `backend`).
 3. Implement the backend in `cmd/<your-plugin>-plugin/main.go` using `valetudo-plugins/sdk/go` (or set `"backend": { "type": "none" }` for a pure frontend plugin).
-4. Register your UI panel in `ui/ui.js` using `window.ValetudoPluginsSDK.registerPanel(...)`.
+4. Register your translations with `window.ValetudoPluginsSDK.i18n.use(...)` and your UI panel in `ui/ui.js` using `window.ValetudoPluginsSDK.registerPanel(...)`.
 5. Build a standalone plugin bundle with `.\tools\build.ps1 -Target <your-plugin>`.
 
 ---

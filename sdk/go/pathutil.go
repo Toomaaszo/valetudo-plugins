@@ -15,16 +15,16 @@ import (
 func ValidateSafeFileInDir(dir, name, prefix, suffix string) (string, error) {
 	name = strings.TrimSpace(name)
 	if name == "" || strings.ContainsAny(name, `/\`) || name == "." || name == ".." || strings.Contains(name, "..") {
-		return "", errors.New("invalid filename")
+		return "", sdkCatalog.Err("path.invalid_filename", nil, nil)
 	}
 	if filepath.Base(name) != name {
-		return "", errors.New("invalid filename")
+		return "", sdkCatalog.Err("path.invalid_filename", nil, nil)
 	}
 	if prefix != "" && !strings.HasPrefix(name, prefix) {
-		return "", errors.New("filename does not match required prefix")
+		return "", sdkCatalog.Err("path.invalid_prefix", nil, nil)
 	}
 	if suffix != "" && !strings.HasSuffix(name, suffix) {
-		return "", errors.New("invalid file extension")
+		return "", sdkCatalog.Err("path.invalid_extension", nil, nil)
 	}
 
 	absDir, err := filepath.Abs(dir)
@@ -34,18 +34,18 @@ func ValidateSafeFileInDir(dir, name, prefix, suffix string) (string, error) {
 	full := filepath.Join(absDir, name)
 	rel, err := filepath.Rel(absDir, full)
 	if err != nil || strings.HasPrefix(rel, "..") {
-		return "", errors.New("invalid path")
+		return "", sdkCatalog.Err("path.invalid_path", nil, nil)
 	}
 
 	info, err := os.Stat(full)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
-			return "", errors.New("file not found")
+			return "", sdkCatalog.Err("path.file_not_found", nil, err)
 		}
 		return "", err
 	}
 	if info.IsDir() {
-		return "", errors.New("target is a directory")
+		return "", sdkCatalog.Err("path.target_is_dir", nil, nil)
 	}
 	return full, nil
 }

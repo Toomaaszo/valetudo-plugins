@@ -1,8 +1,42 @@
 {
   "id": "map-resegment",
   "name": "Zone Resegmentation & Room Transfer",
-  "version": "2.1.0",
-  "description": "Ponowne dzielenie mapy po odkurzaniu strefowym i przywracanie pokoi (2-wierszowy przepływ 1B z kopią roboczą podziału)",
+  "version": "2.2.0",
+  "description": "Re-segment the map after zone cleaning and restore rooms (2-row workflow with working segmentation backup)",
+  "i18n": {
+    "en": {
+      "name": "Zone Resegmentation & Room Transfer",
+      "description": "Re-segment the map after zone cleaning and restore rooms (2-row workflow with working segmentation backup)"
+    },
+    "pl": {
+      "name": "Ponowny podział mapy i przywracanie pokoi",
+      "description": "Ponowne dzielenie mapy po odkurzaniu strefowym i przywracanie pokoi (2-wierszowy przepływ z kopią roboczą podziału)"
+    },
+    "de": {
+      "name": "Zonen-Neuaufteilung & Raumübertragung",
+      "description": "Karte nach Zonenreinigung neu in Räume aufteilen und Räume wiederherstellen (2-stufiger Ablauf mit Arbeitskopie)"
+    },
+    "es": {
+      "name": "Resegmentación de zonas y transferencia de habitaciones",
+      "description": "Volver a dividir el mapa tras la limpieza por zonas y restaurar habitaciones (flujo de 2 filas con copia de trabajo)"
+    },
+    "fr": {
+      "name": "Resegmentation de zones et transfert de pièces",
+      "description": "Rediviser la carte après un nettoyage de zone et restaurer les pièces (flux en 2 lignes avec sauvegarde de travail)"
+    },
+    "zh": {
+      "name": "区域重新分区与房间恢复",
+      "description": "在划区清扫后重新划分地图房间并恢复原有房间布局（带工作备份的双行流程）"
+    },
+    "ko": {
+      "name": "구역 재분할 및 방 복원",
+      "description": "구역 청소 후 맵을 다시 분할하고 방 구성을 복원합니다 (작업 백업이 포함된 2행 워크플로)"
+    },
+    "ja": {
+      "name": "ゾーン再分割と部屋の復元",
+      "description": "ゾーン清掃後にマップを再分割し、部屋のレイアウトを復元します（作業用バックアップ付き2段ワークフロー）"
+    }
+  },
   "enabled": true,
   "order": 10,
   "routes": [

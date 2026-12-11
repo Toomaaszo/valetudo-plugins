@@ -2,7 +2,6 @@ package sdk
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -17,7 +16,7 @@ import (
 func ResolveRockroboGlobs(rockroboDir string, patterns []string) ([]string, error) {
 	info, err := os.Stat(rockroboDir)
 	if err != nil || !info.IsDir() {
-		return nil, fmt.Errorf("katalog %s nie istnieje", rockroboDir)
+		return nil, sdkCatalog.Err("rockrobo.dir_not_found", Params{"dir": rockroboDir}, err)
 	}
 
 	seen := make(map[string]bool)
@@ -45,7 +44,7 @@ func ResolveRockroboGlobs(rockroboDir string, patterns []string) ([]string, erro
 	}
 	sort.Strings(files)
 	if len(files) == 0 {
-		return nil, fmt.Errorf("nie znaleziono pasujących plików mapy w %s", rockroboDir)
+		return nil, sdkCatalog.Err("rockrobo.no_matching_files", Params{"dir": rockroboDir}, nil)
 	}
 	return files, nil
 }
@@ -110,23 +109,23 @@ func BackupRockroboFiles(ctx context.Context, rockroboDir, archivePath string, p
 // RestoreRockroboArchive validates a .tar.gz archive, stops WatchDoge, extracts files into rockroboDir, and reboots.
 func RestoreRockroboArchive(ctx context.Context, rockroboDir, archivePath string, rebootDelaySec int) error {
 	if _, err := os.Stat(archivePath); err != nil {
-		return fmt.Errorf("plik kopii nie istnieje: %w", err)
+		return sdkCatalog.Err("rockrobo.backup_not_found", Params{"error": err.Error()}, err)
 	}
 	if info, err := os.Stat(rockroboDir); err != nil || !info.IsDir() {
-		return fmt.Errorf("katalog %s nie istnieje", rockroboDir)
+		return sdkCatalog.Err("rockrobo.dir_not_found", Params{"dir": rockroboDir}, err)
 	}
 
 	// Verify archive integrity before touching active robot files
 	checkCmd := exec.CommandContext(ctx, "tar", "-tzf", archivePath)
 	if out, err := checkCmd.CombinedOutput(); err != nil {
-		return fmt.Errorf("uszkodzone archiwum kopii: %v (%s)", err, strings.TrimSpace(string(out)))
+		return sdkCatalog.Err("rockrobo.corrupt_archive", Params{"error": err.Error(), "output": strings.TrimSpace(string(out))}, err)
 	}
 
 	StopWatchDoge(ctx)
 
 	extractCmd := exec.CommandContext(ctx, "tar", "-xzf", archivePath, "-C", rockroboDir)
 	if out, err := extractCmd.CombinedOutput(); err != nil {
-		return fmt.Errorf("błąd rozpakowywania kopii: %v (%s)", err, strings.TrimSpace(string(out)))
+		return sdkCatalog.Err("rockrobo.extract_failed", Params{"error": err.Error(), "output": strings.TrimSpace(string(out))}, err)
 	}
 	return ScheduleReboot(rebootDelaySec)
 }
@@ -136,11 +135,11 @@ func RestoreRockroboArchive(ctx context.Context, rockroboDir, archivePath string
 func RemoveRockroboFiles(ctx context.Context, rockroboDir, requiredKeepFile string, removeNames []string, rebootDelaySec int) error {
 	if requiredKeepFile != "" {
 		if _, err := os.Stat(filepath.Join(rockroboDir, requiredKeepFile)); err != nil {
-			return fmt.Errorf("brak wymaganego pliku %s w %s — przerwano dla bezpieczeństwa mapy", requiredKeepFile, rockroboDir)
+			return sdkCatalog.Err("rockrobo.missing_keep_file", Params{"file": requiredKeepFile, "dir": rockroboDir}, err)
 		}
 	}
 	if len(removeNames) == 0 {
-		return errors.New("brak plików do usunięcia")
+		return sdkCatalog.Err("rockrobo.no_files_to_remove", nil, nil)
 	}
 
 	StopWatchDoge(ctx)

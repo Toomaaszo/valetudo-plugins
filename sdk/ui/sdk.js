@@ -14,6 +14,269 @@
   var renderQueued = false;
   var initialized = false;
 
+  var DEFAULT_LANG = "en";
+  var SUPPORTED_LANGS = ["en", "pl", "de", "es", "fr", "zh", "ko", "ja"];
+  var catalogs = {};
+
+  function normalizeLangTag(tag) {
+    return String(tag || "").trim().toLowerCase().replace(/_/g, "-");
+  }
+
+  function resolveLang(candidates, supportedList) {
+    var supported = Array.isArray(supportedList) && supportedList.length > 0
+      ? supportedList
+      : SUPPORTED_LANGS;
+    var canonical = {};
+    for (var s = 0; s < supported.length; s++) {
+      var normSup = normalizeLangTag(supported[s]);
+      if (normSup) canonical[normSup] = supported[s];
+    }
+
+    var list = [];
+    if (Array.isArray(candidates)) {
+      list = candidates;
+    } else if (typeof candidates === "string" && candidates) {
+      list = candidates.split(",");
+    }
+
+    for (var i = 0; i < list.length; i++) {
+      var raw = String(list[i] || "").split(";")[0];
+      var tag = normalizeLangTag(raw);
+      if (!tag || tag === "*") continue;
+      if (canonical[tag]) return canonical[tag];
+      var primary = tag.split("-")[0];
+      if (canonical[primary]) return canonical[primary];
+    }
+    return DEFAULT_LANG;
+  }
+
+  function getBrowserCandidates() {
+    var out = [];
+    if (typeof navigator !== "undefined") {
+      if (Array.isArray(navigator.languages)) {
+        for (var i = 0; i < navigator.languages.length; i++) {
+          if (navigator.languages[i]) out.push(navigator.languages[i]);
+        }
+      }
+      if (navigator.language) out.push(navigator.language);
+      if (navigator.userLanguage) out.push(navigator.userLanguage);
+    }
+    return out;
+  }
+
+  function formatTemplate(tpl, params) {
+    var str = String(tpl == null ? "" : tpl);
+    if (!params || typeof params !== "object") return str;
+    return str.replace(/\{([a-zA-Z0-9_]+)\}/g, function (match, key) {
+      return Object.prototype.hasOwnProperty.call(params, key) && params[key] != null
+        ? String(params[key])
+        : match;
+    });
+  }
+
+  var i18n = {
+    defaultLang: DEFAULT_LANG,
+    getSupportedLangs: function () {
+      return SUPPORTED_LANGS.slice();
+    },
+    resolveLang: resolveLang,
+    getBrowserCandidates: getBrowserCandidates,
+    getLang: function () {
+      return resolveLang(getBrowserCandidates(), SUPPORTED_LANGS);
+    },
+    format: formatTemplate,
+    register: function (namespace, translationsByLang) {
+      if (!namespace || !translationsByLang || typeof translationsByLang !== "object") return;
+      if (!catalogs[namespace]) catalogs[namespace] = {};
+      var langs = Object.keys(translationsByLang);
+      for (var i = 0; i < langs.length; i++) {
+        var code = normalizeLangTag(langs[i]);
+        if (!code) continue;
+        if (SUPPORTED_LANGS.indexOf(code) === -1) {
+          SUPPORTED_LANGS.push(code);
+        }
+        catalogs[namespace][code] = Object.assign(
+          catalogs[namespace][code] || {},
+          translationsByLang[langs[i]] || {}
+        );
+      }
+    },
+    t: function (namespace, key, params) {
+      var lang = i18n.getLang();
+      var ns = catalogs[namespace] || {};
+      var tpl = (ns[lang] && ns[lang][key]) ||
+        (ns[DEFAULT_LANG] && ns[DEFAULT_LANG][key]) ||
+        key;
+      return formatTemplate(tpl, params);
+    },
+    use: function (namespace, translationsByLang) {
+      if (translationsByLang) {
+        i18n.register(namespace, translationsByLang);
+      }
+      return function (key, params) {
+        return i18n.t(namespace, key, params);
+      };
+    },
+    localizeManifest: function (plugin) {
+      var p = plugin || {};
+      var lang = i18n.getLang();
+      var map = p.i18n || {};
+      var loc = map[lang] || map[DEFAULT_LANG] || {};
+      return {
+        name: loc.name || p.name || p.id || "",
+        description: loc.description || p.description || ""
+      };
+    },
+    _catalogs: catalogs
+  };
+
+  var sdkT = i18n.use("sdk", {
+    en: {
+      "confirm.yes": "Yes",
+      "confirm.no": "No",
+      "poll.waiting": "Waiting for the vacuum to restart...",
+      "poll.timeout": "Timed out waiting for the vacuum to come back online. Please refresh the page manually.",
+      "poll.online_progress": "Vacuum is back online",
+      "poll.online_status": "Vacuum is back online. Refreshing page...",
+      "poll.online_toast": "Vacuum is back online — refreshing interface",
+      "backup.title": "Backup",
+      "backup.select_aria": "Select backup",
+      "backup.empty_single": "No saved backup",
+      "backup.saved": "Backup saved",
+      "backup.create": "Create",
+      "backup.restore": "Restore",
+      "backup.delete": "Delete",
+      "backup.empty_list": "-- No saved backups --",
+      "backup.select_placeholder": "-- Select a backup from the list --"
+    },
+    pl: {
+      "confirm.yes": "Tak",
+      "confirm.no": "Nie",
+      "poll.waiting": "Oczekiwanie na ponowne uruchomienie odkurzacza...",
+      "poll.timeout": "Przekroczono czas oczekiwania na powrót odkurzacza. Odśwież stronę ręcznie.",
+      "poll.online_progress": "Odkurzacz wrócił online",
+      "poll.online_status": "Odkurzacz wrócił online. Odświeżam stronę...",
+      "poll.online_toast": "Odkurzacz wrócił online — odświeżam interfejs",
+      "backup.title": "Kopia zapasowa",
+      "backup.select_aria": "Wybór kopii zapasowej",
+      "backup.empty_single": "Brak zapisanej kopii",
+      "backup.saved": "Kopia zapisana",
+      "backup.create": "Utwórz",
+      "backup.restore": "Przywróć",
+      "backup.delete": "Usuń",
+      "backup.empty_list": "-- Brak zapisanych kopii --",
+      "backup.select_placeholder": "-- Wybierz kopię z listy --"
+    },
+    de: {
+      "confirm.yes": "Ja",
+      "confirm.no": "Nein",
+      "poll.waiting": "Warte auf den Neustart des Saugroboters...",
+      "poll.timeout": "Zeitüberschreitung beim Warten auf den Saugroboter. Bitte aktualisieren Sie die Seite manuell.",
+      "poll.online_progress": "Saugroboter ist wieder online",
+      "poll.online_status": "Saugroboter ist wieder online. Seite wird aktualisiert...",
+      "poll.online_toast": "Saugroboter ist wieder online — Oberfläche wird aktualisiert",
+      "backup.title": "Sicherung",
+      "backup.select_aria": "Sicherung auswählen",
+      "backup.empty_single": "Keine gespeicherte Sicherung",
+      "backup.saved": "Sicherung gespeichert",
+      "backup.create": "Erstellen",
+      "backup.restore": "Wiederherstellen",
+      "backup.delete": "Löschen",
+      "backup.empty_list": "-- Keine gespeicherten Sicherungen --",
+      "backup.select_placeholder": "-- Sicherung aus der Liste wählen --"
+    },
+    es: {
+      "confirm.yes": "Sí",
+      "confirm.no": "No",
+      "poll.waiting": "Esperando a que el robot aspirador se reinicie...",
+      "poll.timeout": "Se agotó el tiempo de espera para que el robot vuelva a estar en línea. Actualiza la página manualmente.",
+      "poll.online_progress": "El robot aspirador vuelve a estar en línea",
+      "poll.online_status": "El robot aspirador vuelve a estar en línea. Actualizando la página...",
+      "poll.online_toast": "El robot aspirador vuelve a estar en línea — actualizando interfaz",
+      "backup.title": "Copia de seguridad",
+      "backup.select_aria": "Seleccionar copia de seguridad",
+      "backup.empty_single": "Sin copia de seguridad guardada",
+      "backup.saved": "Copia de seguridad guardada",
+      "backup.create": "Crear",
+      "backup.restore": "Restaurar",
+      "backup.delete": "Eliminar",
+      "backup.empty_list": "-- Sin copias de seguridad guardadas --",
+      "backup.select_placeholder": "-- Selecciona una copia de la lista --"
+    },
+    fr: {
+      "confirm.yes": "Oui",
+      "confirm.no": "Non",
+      "poll.waiting": "En attente du redémarrage de l'aspirateur...",
+      "poll.timeout": "Délai d'attente dépassé pour le retour en ligne de l'aspirateur. Veuillez actualiser la page manuellement.",
+      "poll.online_progress": "L'aspirateur est de nouveau en ligne",
+      "poll.online_status": "L'aspirateur est de nouveau en ligne. Actualisation de la page...",
+      "poll.online_toast": "L'aspirateur est de nouveau en ligne — actualisation de l'interface",
+      "backup.title": "Sauvegarde",
+      "backup.select_aria": "Sélectionner une sauvegarde",
+      "backup.empty_single": "Aucune sauvegarde enregistrée",
+      "backup.saved": "Sauvegarde enregistrée",
+      "backup.create": "Créer",
+      "backup.restore": "Restaurer",
+      "backup.delete": "Supprimer",
+      "backup.empty_list": "-- Aucune sauvegarde enregistrée --",
+      "backup.select_placeholder": "-- Sélectionner une sauvegarde dans la liste --"
+    },
+    zh: {
+      "confirm.yes": "是",
+      "confirm.no": "否",
+      "poll.waiting": "正在等待扫地机器人重启...",
+      "poll.timeout": "等待扫地机器人恢复在线超时，请手动刷新页面。",
+      "poll.online_progress": "扫地机器人已恢复在线",
+      "poll.online_status": "扫地机器人已恢复在线，正在刷新页面...",
+      "poll.online_toast": "扫地机器人已恢复在线 — 正在刷新界面",
+      "backup.title": "备份",
+      "backup.select_aria": "选择备份",
+      "backup.empty_single": "暂无已保存的备份",
+      "backup.saved": "备份已保存",
+      "backup.create": "创建",
+      "backup.restore": "恢复",
+      "backup.delete": "删除",
+      "backup.empty_list": "-- 暂无已保存的备份 --",
+      "backup.select_placeholder": "-- 从列表中选择备份 --"
+    },
+    ko: {
+      "confirm.yes": "예",
+      "confirm.no": "아니요",
+      "poll.waiting": "로봇청소기 재시작 대기 중...",
+      "poll.timeout": "로봇청소기 온라인 복귀 대기 시간이 초과되었습니다. 페이지를 수동으로 새로고침해 주세요.",
+      "poll.online_progress": "로봇청소기가 온라인으로 복귀했습니다",
+      "poll.online_status": "로봇청소기가 온라인으로 복귀했습니다. 페이지를 새로고침하는 중...",
+      "poll.online_toast": "로봇청소기가 온라인으로 복귀했습니다 — 인터페이스 새로고침 중",
+      "backup.title": "백업",
+      "backup.select_aria": "백업 선택",
+      "backup.empty_single": "저장된 백업 없음",
+      "backup.saved": "백업 저장됨",
+      "backup.create": "생성",
+      "backup.restore": "복원",
+      "backup.delete": "삭제",
+      "backup.empty_list": "-- 저장된 백업 없음 --",
+      "backup.select_placeholder": "-- 목록에서 백업 선택 --"
+    },
+    ja: {
+      "confirm.yes": "はい",
+      "confirm.no": "いいえ",
+      "poll.waiting": "ロボット掃除機の再起動を待機しています...",
+      "poll.timeout": "ロボット掃除機のオンライン復帰がタイムアウトしました。手動でページを更新してください。",
+      "poll.online_progress": "ロボット掃除機がオンラインに復帰しました",
+      "poll.online_status": "ロボット掃除機がオンラインに復帰しました。ページを更新しています...",
+      "poll.online_toast": "ロボット掃除機がオンラインに復帰しました — 画面を更新しています",
+      "backup.title": "バックアップ",
+      "backup.select_aria": "バックアップを選択",
+      "backup.empty_single": "保存されたバックアップはありません",
+      "backup.saved": "バックアップ保存済み",
+      "backup.create": "作成",
+      "backup.restore": "復元",
+      "backup.delete": "削除",
+      "backup.empty_list": "-- 保存されたバックアップはありません --",
+      "backup.select_placeholder": "-- リストからバックアップを選択 --"
+    }
+  });
+
   function normalizeHash(h) {
     var s = (h || window.location.hash || "").split("?")[0];
     if (s.length > 1 && s.charAt(s.length - 1) === "/") {
@@ -234,7 +497,9 @@
   }
 
   function apiFetch(url, options) {
-    var opts = Object.assign({ credentials: "same-origin" }, options || {});
+    var src = options || {};
+    var headers = Object.assign({ "Accept-Language": i18n.getLang() }, src.headers || {});
+    var opts = Object.assign({ credentials: "same-origin" }, src, { headers: headers });
     return fetch(url, opts).then(function (res) {
       return res
         .json()
@@ -305,12 +570,12 @@
       var yesBtn = document.createElement("button");
       yesBtn.type = "button";
       yesBtn.className = "vp-btn vp-btn-text";
-      yesBtn.textContent = "Tak";
+      yesBtn.textContent = sdkT("confirm.yes");
 
       var noBtn = document.createElement("button");
       noBtn.type = "button";
       noBtn.className = "vp-btn vp-btn-text";
-      noBtn.textContent = "Nie";
+      noBtn.textContent = sdkT("confirm.no");
 
       function close(res) {
         document.removeEventListener("keydown", onKeyDown);
@@ -348,7 +613,7 @@
     var attempts = 0;
 
     if (ctx && ctx.setProgress) {
-      ctx.setProgress(null, cfg.waitingLabel || "Oczekiwanie na ponowne uruchomienie odkurzacza...");
+      ctx.setProgress(null, cfg.waitingLabel || sdkT("poll.waiting"));
     }
 
     window.setTimeout(function () {
@@ -358,7 +623,7 @@
           window.clearInterval(timer);
           if (ctx) {
             ctx.clearProgress();
-            ctx.setStatus("Przekroczono czas oczekiwania na powrót odkurzacza. Odśwież stronę ręcznie.", "error");
+            ctx.setStatus(sdkT("poll.timeout"), "error");
           }
           if (typeof cfg.onTimeout === "function") cfg.onTimeout();
           return;
@@ -368,10 +633,10 @@
             if (r.ok) {
               window.clearInterval(timer);
               if (ctx) {
-                ctx.setProgress(100, "Odkurzacz wrócił online");
-                ctx.setStatus("Odkurzacz wrócił online. Odświeżam stronę...", "success");
+                ctx.setProgress(100, sdkT("poll.online_progress"));
+                ctx.setStatus(sdkT("poll.online_status"), "success");
               }
-              notify("Odkurzacz wrócił online — odświeżam interfejs", "success", 2500);
+              notify(sdkT("poll.online_toast"), "success", 2500);
               if (typeof cfg.onOnline === "function") {
                 cfg.onOnline();
               } else {
@@ -539,7 +804,7 @@
       var mode = opts.mode === "multi" ? "multi" : "single";
       var row = ui.stackRow({
         icon: opts.icon || "M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3m3-10H5V5h10z",
-        title: opts.title || "Kopia zapasowa",
+        title: opts.title || sdkT("backup.title"),
         description: opts.description || ""
       });
 
@@ -547,20 +812,20 @@
       var slotEl = null;
 
       if (mode === "multi") {
-        selectEl = ui.select(opts.selectAriaLabel || "Wybór kopii zapasowej", function (val) {
+        selectEl = ui.select(opts.selectAriaLabel || sdkT("backup.select_aria"), function (val) {
           if (typeof opts.onSelect === "function") opts.onSelect(val);
         });
         row.controlsEl.appendChild(selectEl);
       } else {
         slotEl = document.createElement("div");
         slotEl.className = "vp-slot-box";
-        slotEl.textContent = opts.emptyText || "Brak zapisanej kopii";
+        slotEl.textContent = opts.emptyText || sdkT("backup.empty_single");
         row.controlsEl.appendChild(slotEl);
       }
 
-      var createBtn = ui.button(opts.createLabel || "Utwórz", "primary", opts.onCreate);
-      var restoreBtn = ui.button(opts.restoreLabel || "Przywróć", "warning", opts.onRestore);
-      var deleteBtn = ui.button(opts.deleteLabel || "Usuń", "error", opts.onDelete);
+      var createBtn = ui.button(opts.createLabel || sdkT("backup.create"), "primary", opts.onCreate);
+      var restoreBtn = ui.button(opts.restoreLabel || sdkT("backup.restore"), "warning", opts.onRestore);
+      var deleteBtn = ui.button(opts.deleteLabel || sdkT("backup.delete"), "error", opts.onDelete);
 
       row.controlsEl.appendChild(createBtn);
       row.controlsEl.appendChild(restoreBtn);
@@ -581,8 +846,8 @@
           var emptyOpt = document.createElement("option");
           emptyOpt.value = "";
           emptyOpt.textContent = !items || items.length === 0
-            ? (emptyLabel || "-- Brak zapisanych kopii --")
-            : (placeholderLabel || "-- Wybierz kopię z listy --");
+            ? (emptyLabel || sdkT("backup.empty_list"))
+            : (placeholderLabel || sdkT("backup.select_placeholder"));
           selectEl.appendChild(emptyOpt);
           (items || []).forEach(function (it) {
             var opt = document.createElement("option");
@@ -594,7 +859,7 @@
         },
         setSingleState: function (exists, labelText) {
           if (!slotEl) return;
-          slotEl.textContent = labelText || (exists ? "Kopia zapisana" : (opts.emptyText || "Brak zapisanej kopii"));
+          slotEl.textContent = labelText || (exists ? sdkT("backup.saved") : (opts.emptyText || sdkT("backup.empty_single")));
           slotEl.classList.toggle("vp-slot-box-filled", Boolean(exists));
         },
         setDisabled: function (flags) {
@@ -869,13 +1134,14 @@
   }
 
   window.ValetudoPluginsSDK = {
-    version: "1.0.0",
+    version: "1.1.0",
     registerPanel: registerPanel,
     apiFetch: apiFetch,
     confirm: confirmModal,
     notify: notify,
     pollUntilOnline: pollUntilOnline,
     formatBytes: formatBytes,
+    i18n: i18n,
     ui: ui
   };
 })();

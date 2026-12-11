@@ -1,8 +1,42 @@
 {
   "id": "map-backup",
   "name": "Map Backup & Restore",
-  "version": "2.1.0",
-  "description": "Pełne archiwum mapy 1:1 (last_map, user_map*, PersistData*, appproxy.map, ChargerPos/StartPos, slam_info/Rotater, robot.db)",
+  "version": "2.2.0",
+  "description": "Full 1:1 map archive (last_map, user_map*, PersistData*, appproxy.map, ChargerPos/StartPos, slam_info/Rotater, robot.db)",
+  "i18n": {
+    "en": {
+      "name": "Map Backup & Restore",
+      "description": "Full 1:1 map archive (last_map, user_map*, PersistData*, appproxy.map, ChargerPos/StartPos, slam_info/Rotater, robot.db)"
+    },
+    "pl": {
+      "name": "Kopie zapasowe i przywracanie mapy",
+      "description": "Pełne archiwum mapy 1:1 (last_map, user_map*, PersistData*, appproxy.map, ChargerPos/StartPos, slam_info/Rotater, robot.db)"
+    },
+    "de": {
+      "name": "Kartensicherung & Wiederherstellung",
+      "description": "Vollständiges 1:1-Kartenarchiv (last_map, user_map*, PersistData*, appproxy.map, ChargerPos/StartPos, slam_info/Rotater, robot.db)"
+    },
+    "es": {
+      "name": "Copia de seguridad y restauración del mapa",
+      "description": "Archivo completo 1:1 del mapa (last_map, user_map*, PersistData*, appproxy.map, ChargerPos/StartPos, slam_info/Rotater, robot.db)"
+    },
+    "fr": {
+      "name": "Sauvegarde et restauration de la carte",
+      "description": "Archive complète 1:1 de la carte (last_map, user_map*, PersistData*, appproxy.map, ChargerPos/StartPos, slam_info/Rotater, robot.db)"
+    },
+    "zh": {
+      "name": "地图备份与恢复",
+      "description": "完整 1:1 地图归档（last_map, user_map*, PersistData*, appproxy.map, ChargerPos/StartPos, slam_info/Rotater, robot.db）"
+    },
+    "ko": {
+      "name": "맵 백업 및 복원",
+      "description": "전체 1:1 맵 아카이브 (last_map, user_map*, PersistData*, appproxy.map, ChargerPos/StartPos, slam_info/Rotater, robot.db)"
+    },
+    "ja": {
+      "name": "マップのバックアップと復元",
+      "description": "完全な 1:1 マップアーカイブ（last_map, user_map*, PersistData*, appproxy.map, ChargerPos/StartPos, slam_info/Rotater, robot.db）"
+    }
+  },
   "enabled": true,
   "order": 20,
   "routes": [
