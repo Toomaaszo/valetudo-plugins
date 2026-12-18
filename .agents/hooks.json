@@ -1,0 +1,17 @@
+{
+  "linux-lf-and-json-guard": {
+    "enabled": true,
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\check_workspace.ps1",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
